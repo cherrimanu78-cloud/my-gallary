@@ -3,161 +3,130 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Naa Gallery - Pro</title>
+<title>Naa Gallery - AI Gallery Style</title>
 <style>
-*{box-sizing:border-box;font-family:sans-serif}
-body{margin:0;background:#111;color:#fff;padding:12px}
-h1{text-align:center;color:#FFD54F}
-input,select{width:100%;padding:12px;border-radius:10px;border:none;font-size:15px;margin-bottom:8px}
-button{padding:12px;border:none;border-radius:10px;background:#FFD54F;font-weight:bold}
-.top{display:flex;gap:8px}
-.top input,.top select{flex:1}
-.person-bar{display:flex;gap:8px;overflow-x:auto;padding:8px 0}
-.person-bar button{background:#333;color:#fff;white-space:nowrap;padding:10px 15px;border-radius:20px}
-.person-bar button.active{background:#FFD54F;color:#000}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-.card{background:#222;border-radius:15px;overflow:hidden;padding-bottom:8px;position:relative}
-.card img,.card video{width:100%;height:180px;object-fit:cover}
-.card p{padding:0 8px;margin:5px 0;font-size:13px}
-.card .btns{display:flex;gap:5px;padding:0 8px}
-.card .btns button{flex:1;padding:8px;font-size:13px}
-.fav{background:#ff5252 !important;color:#fff}
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui}
+body{background:#fff;color:#111;padding-bottom:80px}
+header{padding:16px 16px 8px;display:flex;justify-content:space-between;align-items:center}
+header h1{font-size:24px}
+header button{border:none;background:#f0f0f0;padding:8px 12px;border-radius:20px}
+.tabs{display:flex;gap:8px;padding:8px 16px;overflow:auto}
+.tabs button{border:1px solid #ddd;background:#fff;padding:7px 14px;border-radius:20px;white-space:nowrap}
+.tabs button.active{background:#111;color:#fff}
+.search{margin:0 16px 12px;background:#f2f2f2;border-radius:20px;padding:10px 14px}
+.search input{border:none;background:transparent;outline:none;width:100%}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px}
+.card{border-radius:14px;overflow:hidden;background:#f8f8f8;position:relative}
+.card img{width:100%;height:140px;object-fit:cover;display:block}
+.card .info{padding:8px 10px}
+.card .info b{font-size:14px}
+.card .info p{font-size:12px;color:#666}
+.add-card{display:flex;align-items:center;justify-content:center;height:180px;background:#eef4ff;font-size:40px;cursor:pointer;border:2px dashed #90b4ff}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #eee;display:flex;justify-content:space-around;padding:10px 0;z-index:10}
+.bottom button{border:none;background:none;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:2px;color:#666}
+.bottom button.active{color:#111;font-weight:700}
 .hidden{display:none}
-.lock{max-width:400px;margin:80px auto;background:#222;padding:20px;border-radius:20px;text-align:center}
+#lock{position:fixed;inset:0;background:#fff;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center}
+#lock input{font-size:22px;letter-spacing:8px;text-align:center;padding:12px;border:2px solid #111;border-radius:12px;width:160px}
+#lock button{background:#111;color:#fff;border:none;padding:12px 22px;border-radius:12px;font-size:16px}
+.mem{margin:16px;background:linear-gradient(135deg,#ff9a9e,#a18cd1);border-radius:16px;padding:20px;color:#fff}
 </style>
 </head>
 <body>
 
-<div id="lockScreen" class="lock">
-<h1>🔒 Naa Gallery</h1>
-<input type="password" id="pinInput" placeholder="4 Digit PIN" maxlength="4">
-<button onclick="unlock()" style="width:100%">Open Gallery 🔓</button>
-<p id="lockMsg" style="color:#ff5252"></p>
+<div id="lock">
+  <div style="font-size:50px">🌸</div>
+  <h2>Naa Gallery</h2>
+  <p>AI Gallery Style - PIN Pettandi<br><span style="font-size:12px;color:#666">First time PIN: 1234</span></p>
+  <input id="pin" type="password" maxlength="4" placeholder="••••">
+  <button onclick="unlock()">Open Gallery 🔓</button>
 </div>
 
-<div id="mainApp" class="hidden">
-<h1>📸 Naa Gallery Pro</h1>
+<header><h1 id="title">Albums</h1><button onclick="document.getElementById('file').click()">+ Add Photo</button></header>
+<input type="file" id="file" accept="image/*" multiple hidden onchange="upload(event)">
 
-<!-- UPLOAD -->
-<label>1. Person Peru - Evari Photo?</label>
-<input type="text" id="personInput" placeholder="Eg: Amma, Nanna, Chinnu, Nenu...">
-<label>2. Album - Select Chey</label>
-<select id="albumInput">
-<option value="Family">👨‍👩‍👧 Family</option>
-<option value="Friends">😎 Friends</option>
-<option value="Trip">✈️ Trip</option>
-<option value="Love">❤️ Love</option>
-<option value="Work">💼 Work</option>
-</select>
-<label>3. Photo / Video - Select Chey</label>
-<input type="file" id="photoInput" accept="image/*,video/*" multiple onchange="uploadFiles(event)" style="background:#222">
+<div class="search"><input placeholder="🔍 Search photos, albums..." oninput="search(this.value)"></div>
 
-<!-- PERSON FILTER -->
-<h3>👤 Person - Filter - Ikkada Nokku!</h3>
-<div id="personBar" class="person-bar"></div>
-
-<div class="top">
-<input type="text" id="searchInput" placeholder="🔍 Search..." oninput="showGallery()">
-<select id="filterAlbum" onchange="showGallery()">
-<option value="All">All Albums</option>
-<option value="Family">Family</option>
-<option value="Friends">Friends</option>
-<option value="Trip">Trip</option>
-<option value="Love">Love</option>
-<option value="Work">Work</option>
-<option value="Fav">❤️ Favourites Only</option>
-</select>
+<div class="tabs" id="topTabs">
+  <button class="active" onclick="filterTop(this,'all')">All</button>
+  <button onclick="filterTop(this,'fav')">Favorites ❤️</button>
+  <button onclick="filterTop(this,'camera')">Camera</button>
+  <button onclick="filterTop(this,'video')">Videos</button>
+  <button onclick="filterTop(this,'screen')">Screenshots</button>
 </div>
 
-<p id="count"></p>
-<div id="gallery" class="grid"></div>
-
-<div style="display:flex;gap:8px;margin-top:20px">
-<button onclick="exportBackup()" style="flex:1;background:#4CAF50;color:#fff">⬇️ Backup</button>
-<button onclick="document.getElementById('importFile').click()" style="flex:1;background:#2196F3;color:#fff">⬆️ Restore</button>
-<input type="file" id="importFile" accept=".json" onchange="importBackup(event)" class="hidden">
+<!-- ALBUMS PAGE -->
+<div id="albumsPage">
+  <div class="grid" id="albumGrid"></div>
 </div>
+
+<!-- PHOTOS PAGE -->
+<div id="photosPage" class="hidden">
+  <div class="grid" id="photoGrid"></div>
+</div>
+
+<!-- MEMORIES PAGE -->
+<div id="memPage" class="hidden">
+  <div class="mem"><h3>✨ Memories</h3><p>Last Week - Nee Best Moments</p></div>
+  <div class="grid" id="memGrid"></div>
+  <div style="padding:16px;text-align:center;color:#666">Memories - Automatic Ga - Create Avthayi</div>
+</div>
+
+<div class="bottom">
+  <button onclick="showPage('photos',this)">🖼️<span>Photos</span></button>
+  <button class="active" onclick="showPage('albums',this)">📁<span>Albums</span></button>
+  <button onclick="showPage('mem',this)">✨<span>Memories</span></button>
 </div>
 
 <script>
-let myPIN = localStorage.getItem("galleryPIN") || "";
-let selectedPerson = "All";
-function unlock(){
-  let pin = document.getElementById("pinInput").value;
-  if(pin.length < 4){ document.getElementById("lockMsg").innerText="4 Digits PIN Pettali!"; return; }
-  if(!myPIN){ localStorage.setItem("galleryPIN", pin); myPIN = pin; }
-  if(pin === myPIN){ document.getElementById("lockScreen").classList.add("hidden"); document.getElementById("mainApp").classList.remove("hidden"); showGallery(); }
-  else document.getElementById("lockMsg").innerText="Thappu PIN!";
-}
-function uploadFiles(e){
-  let files = e.target.files;
-  let person = document.getElementById("personInput").value.trim() || "General";
-  let album = document.getElementById("albumInput").value;
-  let all = JSON.parse(localStorage.getItem("myGallery") || "[]");
-  for(let f of files){
-    let r = new FileReader();
-    let isVideo = f.type.startsWith("video");
-    r.onload = function(){
-      all.push({ data:r.result, isVideo:isVideo, person:person, album:album, date:new Date().toLocaleDateString(), fav:false });
-      localStorage.setItem("myGallery", JSON.stringify(all));
-      showGallery();
-    }
-    r.readAsDataURL(f);
-  }
-  alert("Save Ayindhi Mama! Person: " + person);
-  document.getElementById("personInput").value="";
-}
-function setPerson(p, btn){
-  selectedPerson = p;
-  document.querySelectorAll(".person-bar button").forEach(b=>b.classList.remove("active"));
-  if(btn) btn.classList.add("active");
-  showGallery();
-}
-function showGallery(){
-  let all = JSON.parse(localStorage.getItem("myGallery") || "[]");
-  // Person Bar - Separate Persons List
-  let persons = ["All", ...new Set(all.map(x=>x.person))];
-  let bar = `<button onclick="setPerson('All',this)" class="${selectedPerson==='All'?'active':''}">All</button>`;
-  persons.forEach(p=>{ if(p!=="All") bar += `<button onclick="setPerson('${p}',this)" class="${selectedPerson===p?'active':''}">👤 ${p}</button>`; });
-  bar += `<button onclick="setPerson('Fav',this)" class="${selectedPerson==='Fav'?'active':''}">❤️ Favs</button>`;
-  document.getElementById("personBar").innerHTML = bar;
-
-  let search = document.getElementById("searchInput").value.toLowerCase();
-  let filter = document.getElementById("filterAlbum").value;
-  let html = "";
-  all.forEach((item, index)=>{
-    if(selectedPerson==="Fav" && !item.fav) return;
-    if(selectedPerson!=="All" && selectedPerson!=="Fav" && item.person !== selectedPerson) return;
-    if(filter==="Fav" && !item.fav) return;
-    if(filter!=="All" && filter!=="Fav" && item.album !== filter) return;
-    if(search && !item.person.toLowerCase().includes(search) && !item.album.toLowerCase().includes(search)) return;
-    let media = item.isVideo ? `<video src="${item.data}" controls></video>` : `<img src="${item.data}">`;
-    html += `<div class="card">${media}<p>👤 ${item.person} - ${item.album}</p><p>${item.date}</p><div class="btns"><button onclick="toggleFav(${index})" class="${item.fav?'fav':''}">${item.fav?'❤️ Fav':'🤍 Fav'}</button><button onclick="deletePhoto(${index})" style="background:#ff5252;color:#fff">🗑️</button></div></div>`;
+let albums=[
+ {name:'All',count:0,img:'https://picsum.photos/400/300?1',type:'all'},
+ {name:'Favorites',count:0,img:'https://picsum.photos/400/300?2',type:'fav'},
+ {name:'Camera',count:0,img:'https://picsum.photos/400/300?3',type:'camera'},
+ {name:'Videos',count:0,img:'https://picsum.photos/400/300?4',type:'video'},
+ {name:'Screenshots',count:0,img:'https://picsum.photos/400/300?5',type:'screen'},
+ {name:'WhatsApp',count:0,img:'https://picsum.photos/400/300?6',type:'all'},
+];
+let photos=JSON.parse(localStorage.getItem('ai_photos')||'[]');
+function save(){localStorage.setItem('ai_photos',JSON.stringify(photos))}
+function render(){
+  let ag=document.getElementById('albumGrid'); ag.innerHTML='';
+  albums.forEach(a=>{
+    let c = a.type=='all'? photos.length : photos.filter(p=>p.type==a.type).length;
+    ag.innerHTML+=`<div class="card" onclick="openAlbum('${a.type}')"><img src="${a.img}"><div class="info"><b>${a.name}</b><p>${c} items</p></div></div>`;
   });
-  document.getElementById("gallery").innerHTML = html || "<p style='grid-column:1/3;text-align:center'>Inka Photos Levu Mama!</p>";
-  document.getElementById("count").innerText = "Total: " + all.length + " | Chupisthunna Person: " + selectedPerson;
+  ag.innerHTML+=`<div class="card add-card" onclick="document.getElementById('file').click()">+</div>`;
+  let pg=document.getElementById('photoGrid'); pg.innerHTML='';
+  photos.forEach((p,i)=>{ pg.innerHTML+=`<div class="card"><img src="${p.src}"><div class="info"><b>${p.name}</b><p>${p.type} • <span onclick="fav(${i})">❤️</span></p></div></div>` });
+  if(photos.length==0) pg.innerHTML='<div style="grid-column:1/3;text-align:center;padding:30px;color:#666">Inka Photos Levu<br>+ Add Photo Nokki Upload Chey!</div>';
+  let mg=document.getElementById('memGrid'); mg.innerHTML='';
+  photos.slice(0,4).forEach(p=>{ mg.innerHTML+=`<div class="card"><img src="${p.src}"></div>` });
 }
-function toggleFav(i){
-  let all = JSON.parse(localStorage.getItem("myGallery") || "[]");
-  all[i].fav = !all[i].fav;
-  localStorage.setItem("myGallery", JSON.stringify(all));
-  showGallery();
+function showPage(p,btn){
+  document.querySelectorAll('.bottom button').forEach(b=>b.classList.remove('active')); btn.classList.add('active');
+  document.getElementById('albumsPage').classList.add('hidden');
+  document.getElementById('photosPage').classList.add('hidden');
+  document.getElementById('memPage').classList.add('hidden');
+  if(p=='albums'){document.getElementById('albumsPage').classList.remove('hidden'); document.getElementById('title').innerText='Albums';}
+  if(p=='photos'){document.getElementById('photosPage').classList.remove('hidden'); document.getElementById('title').innerText='Photos';}
+  if(p=='mem'){document.getElementById('memPage').classList.remove('hidden'); document.getElementById('title').innerText='Memories';}
 }
-function deletePhoto(i){
-  if(!confirm("Delete Cheyyala?")) return;
-  let all = JSON.parse(localStorage.getItem("myGallery") || "[]");
-  all.splice(i,1); localStorage.setItem("myGallery", JSON.stringify(all)); showGallery();
+function openAlbum(t){ showPage('photos',document.querySelectorAll('.bottom button')[0]); }
+function filterTop(btn,t){ document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); showPage('photos',document.querySelectorAll('.bottom button')[0]); }
+function search(v){ /* simple */ }
+function fav(i){ photos[i].type='fav'; save(); render(); alert('Favorites Lo Add Ayindhi ❤️'); }
+function upload(e){
+  [...e.target.files].forEach(f=>{
+    let r=new FileReader(); r.onload=()=>{ photos.unshift({src:r.result,name:f.name,type:'camera'}); save(); render(); }; r.readAsDataURL(f);
+  });
+  alert('Photo Add Ayindhi ✅');
 }
-function exportBackup(){
-  let data = localStorage.getItem("myGallery") || "[]";
-  let blob = new Blob([data], {type:"application/json"});
-  let a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download="naa-gallery-backup.json"; a.click();
+function unlock(){
+  let v=document.getElementById('pin').value;
+  if(v=='1234'){ document.getElementById('lock').style.display='none'; }
+  else alert('Wrong PIN Mama! 1234 Petti Chudu');
 }
-function importBackup(e){
-  let r = new FileReader();
-  r.onload = function(){ localStorage.setItem("myGallery", r.result); showGallery(); alert("Restore Ayindhi!"); }
-  r.readAsText(e.target.files[0]);
-}
+render();
 </script>
 </body>
 </html>
