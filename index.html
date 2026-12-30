@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Naa Diary - Karchulu + Attendance</title>
+<title>Naa Diary - Karchulu + Attendance + Workers</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:system-ui}
-body{background:#fff7f0;padding-bottom:90px}
+body{background:#fff7f0;padding-bottom:95px}
 header{padding:18px;text-align:center;background:linear-gradient(135deg,#ff9a9e,#fad0c4);border-radius:0 0 22px 22px;color:#fff}
 header h1{font-size:24px}
 .card{margin:14px;background:#fff;border-radius:16px;padding:14px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
@@ -22,7 +22,7 @@ textarea{min-height:100px;resize:none}
 .total{background:#111;color:#fff;border-radius:16px;padding:16px;margin:14px;text-align:center}
 .total h2{font-size:28px}
 .bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #eee;display:flex;justify-content:space-around;padding:10px 0}
-.bottom button{border:none;background:none;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px;color:#666}
+.bottom button{border:none;background:none;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;color:#666}
 .bottom button.active{color:#111;font-weight:700}
 .hidden{display:none}
 #lock{position:fixed;inset:0;background:#fff7f0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center}
@@ -31,19 +31,20 @@ textarea{min-height:100px;resize:none}
 .att-btn{display:flex;gap:10px}
 .att-btn button{flex:1;padding:14px;border-radius:12px;border:none;font-size:16px;font-weight:700}
 .present{background:#d4edda} .absent{background:#f8d7da}
+.wbtn{flex:1;padding:10px;border:none;border-radius:10px;font-weight:700}
 </style>
 </head>
 <body>
 
 <div id="lock">
-<div style="font-size:55px">📔</div><h2>Naa Diary</h2><p>Diary + Karchulu + Attendance<br><span style="font-size:12px;color:#888">PIN: 1234</span></p>
+<div style="font-size:55px">📔</div><h2>Naa Diary</h2><p>Diary + Karchulu + Attendance + Workers<br><span style="font-size:12px;color:#888">PIN: 1234</span></p>
 <input id="pin" type="password" maxlength="4" placeholder="••••">
 <button onclick="unlock()">Open 🔓</button>
 </div>
 
 <header><h1 id="headTitle">📔 Naa Diary</h1><p id="today"></p></header>
 
-<!-- DIARY WRITE -->
+<!-- DIARY -->
 <div id="p-diary">
 <div class="card">
 <input id="dTitle" placeholder="Title - Eg: Best Day ❤️">
@@ -52,7 +53,6 @@ textarea{min-height:100px;resize:none}
 <input type="file" id="dPhoto" accept="image/*">
 <button class="btn" onclick="saveDiary()">💾 Diary Save Chey</button>
 </div>
-<div style="text-align:center;color:#888;font-size:13px">Kindha Naa Diary lo chudochu</div>
 <div id="diaryList"></div>
 </div>
 
@@ -61,14 +61,14 @@ textarea{min-height:100px;resize:none}
 <div class="total"><p>Ee Nela Total Karchu</p><h2 id="totalK">₹ 0</h2><p id="todayK" style="font-size:13px;opacity:.8"></p></div>
 <div class="card">
 <input id="kAmt" type="number" placeholder="Entha Karchu? Eg: 200">
-<input id="kReason" placeholder="Daaniki? Eg: Petrol, Tiffin, Mobile Recharge">
+<input id="kReason" placeholder="Daaniki? Eg: Petrol, Tiffin">
 <select id="kCat"><option>🍔 Food</option><option>⛽ Petrol</option><option>🚌 Travel</option><option>📱 Mobile</option><option>👕 Shopping</option><option>💊 Health</option><option>📌 Other</option></select>
 <button class="btn" onclick="saveKarchu()">💸 Karchu Add Chey</button>
 </div>
 <div id="kList"></div>
 </div>
 
-<!-- ATTENDANCE -->
+<!-- MY ATTENDANCE -->
 <div id="p-att" class="hidden">
 <div class="card" style="text-align:center">
 <h3>Ee Roju - <span id="attDate"></span></h3><p style="color:#888;margin:8px 0">Neevu Ee Roju Vellava?</p>
@@ -79,72 +79,12 @@ textarea{min-height:100px;resize:none}
 <div id="attList"></div>
 </div>
 
-<div class="bottom">
-<button class="active" onclick="showPage('diary',this)">✍️<span>Diary</span></button>
-<button onclick="showPage('karchu',this)">💸<span>Karchulu</span></button>
-<button onclick="showPage('att',this)">✅<span>Attendance</span></button>
+<!-- WORKERS -->
+<div id="p-workers" class="hidden">
+<div class="card">
+<h3>👷 Kottha Worker Add Chey</h3><br>
+<input id="wName" placeholder="Worker Peru - Eg: Ramesh">
+<input id="wSalary" type="number" placeholder="Roju Salary - Eg: 600">
+<button class="btn" onclick="addWorker()">+ Worker Add Chey</button>
 </div>
-
-<script>
-let mood='😊';
-let diary=JSON.parse(localStorage.getItem('my_diary')||'[]');
-let karchulu=JSON.parse(localStorage.getItem('my_karchu')||'[]');
-let att=JSON.parse(localStorage.getItem('my_att')||'[]');
-let todayStr=new Date().toLocaleDateString('te-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-document.getElementById('today').innerText=todayStr;
-document.getElementById('attDate').innerText=new Date().toLocaleDateString('te-IN');
-function setMood(m,b){mood=m;document.querySelectorAll('#moods button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');}
-function showPage(p,btn){
- document.querySelectorAll('.bottom button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');
- ['diary','karchu','att'].forEach(x=>document.getElementById('p-'+x).classList.add('hidden'));
- document.getElementById('p-'+p).classList.remove('hidden');
- document.getElementById('headTitle').innerText=p=='diary'?'📔 Naa Diary':p=='karchu'?'💸 Karchulu':'✅ Attendance';
-}
-function saveDiary(){
- let t=document.getElementById('dTitle').value||'Naa Roju'; let txt=document.getElementById('dText').value;
- if(!txt){alert('Konchem Raayi Mama!');return;}
- let f=document.getElementById('dPhoto').files[0];
- let doSave=(img)=>{diary.unshift({title:t,text:txt,mood:mood,img:img,date:new Date().toLocaleString('te-IN')});localStorage.setItem('my_diary',JSON.stringify(diary));document.getElementById('dTitle').value='';document.getElementById('dText').value='';alert('Diary Save Ayindhi ❤️');renderDiary();};
- if(f){let r=new FileReader();r.onload=e=>{let im=new Image();im.onload=()=>{let c=document.createElement('canvas');let w=im.width,h=im.height;if(w>800){h=h*800/w;w=800;}c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);doSave(c.toDataURL('image/jpeg',0.6));};im.src=e.target.result;};r.readAsDataURL(f);}else doSave('');
-}
-function renderDiary(){
- let l=document.getElementById('diaryList');l.innerHTML='';
- diary.forEach((e,i)=>{l.innerHTML+=`<div class="entry"><small>${e.date} • ${e.mood}</small><h3>${e.title}</h3><p style="white-space:pre-wrap;line-height:1.5">${e.text}</p>${e.img?`<img src="${e.img}">`:''}<br><button class="btn btn2" onclick="delDiary(${i})">🗑️ Delete</button></div>`});
- if(diary.length==0) l.innerHTML='<div style="text-align:center;padding:20px;color:#888">Inka Diary Levu</div>';
-}
-function delDiary(i){if(confirm('Delete Cheyala?')){diary.splice(i,1);localStorage.setItem('my_diary',JSON.stringify(diary));renderDiary();}}
-// KARCHULU
-function saveKarchu(){
- let amt=parseFloat(document.getElementById('kAmt').value); let rsn=document.getElementById('kReason').value||document.getElementById('kCat').value;
- if(!amt){alert('Amount Petti Mama!');return;}
- karchulu.unshift({amt:amt,reason:rsn,cat:document.getElementById('kCat').value,date:new Date().toLocaleString('te-IN'),day:new Date().toLocaleDateString('te-IN')});
- localStorage.setItem('my_karchu',JSON.stringify(karchulu));document.getElementById('kAmt').value='';document.getElementById('kReason').value='';renderKarchu();alert('Karchu Add Ayindhi 💸');
-}
-function renderKarchu(){
- let total=karchulu.reduce((s,x)=>s+x.amt,0); document.getElementById('totalK').innerText='₹ '+total;
- let today=new Date().toLocaleDateString('te-IN'); let tToday=karchulu.filter(x=>x.day==today).reduce((s,x)=>s+x.amt,0);
- document.getElementById('todayK').innerText='Ee Roju: ₹ '+tToday;
- let l=document.getElementById('kList');l.innerHTML='';
- karchulu.forEach((k,i)=>{l.innerHTML+=`<div class="entry" style="display:flex;justify-content:space-between"><div><b>${k.cat} - ${k.reason}</b><br><small>${k.date}</small></div><b style="color:#e11">- ₹${k.amt}</b></div>`});
- if(karchulu.length==0) l.innerHTML='<div style="text-align:center;padding:20px;color:#888">Inka Karchulu Levu</div>';
-}
-// ATTENDANCE
-function markAtt(status){
- let day=new Date().toLocaleDateString('te-IN');
- let ex=att.findIndex(a=>a.day==day);
- if(ex>=0) att[ex].status=status; else att.unshift({day:day,status:status,date:new Date().toLocaleString('te-IN')});
- localStorage.setItem('my_att',JSON.stringify(att));renderAtt();alert('Attendance Mark Ayindhi '+status);
-}
-function renderAtt(){
- let p=att.filter(a=>a.status.includes('Present')).length; let ab=att.filter(a=>a.status.includes('Absent')).length;
- document.getElementById('attStats').innerText=`Present: ${p} | Absent: ${ab} | Total: ${att.length}`;
- let today=new Date().toLocaleDateString('te-IN'); let t=att.find(a=>a.day==today);
- document.getElementById('attToday').innerText=t?'Ee Roju: '+t.status:'Ee Roju Inka Mark Cheyyaledhu';
- let l=document.getElementById('attList');l.innerHTML='';
- att.forEach(a=>{l.innerHTML+=`<div class="entry" style="display:flex;justify-content:space-between"><b>${a.day}</b><b>${a.status}</b></div>`});
-}
-function unlock(){if(document.getElementById('pin').value=='1234')document.getElementById('lock').style.display='none';else alert('Wrong PIN! 1234');}
-renderDiary();renderKarchu();renderAtt();
-</script>
-</body>
-</html>
+<div class="card" style="text-align:center"><h3 id="wStats">Workers: 0</h
