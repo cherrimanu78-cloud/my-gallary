@@ -87,4 +87,107 @@ textarea{min-height:100px;resize:none}
 <input id="wSalary" type="number" placeholder="Roju Salary - Eg: 600">
 <button class="btn" onclick="addWorker()">+ Worker Add Chey</button>
 </div>
-<div class="card" style="text-align:center"><h3 id="wStats">Workers: 0</h
+<div class="card" style="text-align:center"><h3 id="wStats">Workers: 0</h3><p style="color:#888;font-size:13px">Ee Roju Evaru Vacharo Kindha Mark Chey</p></div>
+<div id="wList"></div>
+<div class="card"><h3>📋 Workers Attendance History</h3><div id="wHist"></div></div>
+</div>
+
+<div class="bottom">
+<button class="active" onclick="showPage('diary',this)">✍️<span>Diary</span></button>
+<button onclick="showPage('karchu',this)">💸<span>Karchulu</span></button>
+<button onclick="showPage('att',this)">✅<span>Nenu</span></button>
+<button onclick="showPage('workers',this)">👷<span>Workers</span></button>
+</div>
+
+<script>
+let mood='😊';
+let diary=JSON.parse(localStorage.getItem('my_diary')||'[]');
+let karchulu=JSON.parse(localStorage.getItem('my_karchu')||'[]');
+let att=JSON.parse(localStorage.getItem('my_att')||'[]');
+let workers=JSON.parse(localStorage.getItem('my_workers')||'[]');
+let wAtt=JSON.parse(localStorage.getItem('my_watt')||'[]');
+let todayStr=new Date().toLocaleDateString('te-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+document.getElementById('today').innerText=todayStr;
+document.getElementById('attDate').innerText=new Date().toLocaleDateString('te-IN');
+function setMood(m,b){mood=m;document.querySelectorAll('#moods button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');}
+function showPage(p,btn){
+ document.querySelectorAll('.bottom button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');
+ ['diary','karchu','att','workers'].forEach(x=>document.getElementById('p-'+x).classList.add('hidden'));
+ document.getElementById('p-'+p).classList.remove('hidden');
+ document.getElementById('headTitle').innerText=p=='diary'?'📔 Naa Diary':p=='karchu'?'💸 Karchulu':p=='att'?'✅ Naa Attendance':'👷 Workers Attendance';
+}
+function saveDiary(){
+ let t=document.getElementById('dTitle').value||'Naa Roju'; let txt=document.getElementById('dText').value;
+ if(!txt){alert('Konchem Raayi Mama!');return;}
+ let f=document.getElementById('dPhoto').files[0];
+ let doSave=(img)=>{diary.unshift({title:t,text:txt,mood:mood,img:img,date:new Date().toLocaleString('te-IN')});localStorage.setItem('my_diary',JSON.stringify(diary));document.getElementById('dTitle').value='';document.getElementById('dText').value='';alert('Diary Save Ayindhi ❤️');renderDiary();};
+ if(f){let r=new FileReader();r.onload=e=>{let im=new Image();im.onload=()=>{let c=document.createElement('canvas');let w=im.width,h=im.height;if(w>800){h=h*800/w;w=800;}c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);doSave(c.toDataURL('image/jpeg',0.6));};im.src=e.target.result;};r.readAsDataURL(f);}else doSave('');
+}
+function renderDiary(){
+ let l=document.getElementById('diaryList');l.innerHTML='';
+ diary.forEach((e,i)=>{l.innerHTML+=`<div class="entry"><small>${e.date} • ${e.mood}</small><h3>${e.title}</h3><p style="white-space:pre-wrap;line-height:1.5">${e.text}</p>${e.img?`<img src="${e.img}">`:''}<br><button class="btn btn2" onclick="delDiary(${i})">🗑️ Delete</button></div>`});
+ if(diary.length==0) l.innerHTML='<div style="text-align:center;padding:20px;color:#888">Inka Diary Levu</div>';
+}
+function delDiary(i){if(confirm('Delete Cheyala?')){diary.splice(i,1);localStorage.setItem('my_diary',JSON.stringify(diary));renderDiary();}}
+function saveKarchu(){
+ let amt=parseFloat(document.getElementById('kAmt').value); let rsn=document.getElementById('kReason').value||document.getElementById('kCat').value;
+ if(!amt){alert('Amount Petti Mama!');return;}
+ karchulu.unshift({amt:amt,reason:rsn,cat:document.getElementById('kCat').value,date:new Date().toLocaleString('te-IN'),day:new Date().toLocaleDateString('te-IN')});
+ localStorage.setItem('my_karchu',JSON.stringify(karchulu));document.getElementById('kAmt').value='';document.getElementById('kReason').value='';renderKarchu();alert('Karchu Add Ayindhi 💸');
+}
+function renderKarchu(){
+ let total=karchulu.reduce((s,x)=>s+x.amt,0); document.getElementById('totalK').innerText='₹ '+total;
+ let today=new Date().toLocaleDateString('te-IN'); let tToday=karchulu.filter(x=>x.day==today).reduce((s,x)=>s+x.amt,0);
+ document.getElementById('todayK').innerText='Ee Roju: ₹ '+tToday;
+ let l=document.getElementById('kList');l.innerHTML='';
+ karchulu.forEach((k)=>{l.innerHTML+=`<div class="entry" style="display:flex;justify-content:space-between"><div><b>${k.cat} - ${k.reason}</b><br><small>${k.date}</small></div><b style="color:#e11">- ₹${k.amt}</b></div>`});
+ if(karchulu.length==0) l.innerHTML='<div style="text-align:center;padding:20px;color:#888">Inka Karchulu Levu</div>';
+}
+function markAtt(status){
+ let day=new Date().toLocaleDateString('te-IN');
+ let ex=att.findIndex(a=>a.day==day);
+ if(ex>=0) att[ex].status=status; else att.unshift({day:day,status:status,date:new Date().toLocaleString('te-IN')});
+ localStorage.setItem('my_att',JSON.stringify(att));renderAtt();alert('Attendance Mark Ayindhi '+status);
+}
+function renderAtt(){
+ let p=att.filter(a=>a.status.includes('Present')).length; let ab=att.filter(a=>a.status.includes('Absent')).length;
+ document.getElementById('attStats').innerText=`Present: ${p} | Absent: ${ab} | Total: ${att.length}`;
+ let today=new Date().toLocaleDateString('te-IN'); let t=att.find(a=>a.day==today);
+ document.getElementById('attToday').innerText=t?'Ee Roju: '+t.status:'Ee Roju Inka Mark Cheyyaledhu';
+ let l=document.getElementById('attList');l.innerHTML='';
+ att.forEach(a=>{l.innerHTML+=`<div class="entry" style="display:flex;justify-content:space-between"><b>${a.day}</b><b>${a.status}</b></div>`});
+}
+function addWorker(){
+ let n=document.getElementById('wName').value; let s=parseFloat(document.getElementById('wSalary').value||0);
+ if(!n){alert('Worker Peru Petti Mama!');return;}
+ workers.push({name:n,salary:s}); localStorage.setItem('my_workers',JSON.stringify(workers));
+ document.getElementById('wName').value=''; document.getElementById('wSalary').value='';
+ renderWorkers(); alert(n+' Add Ayadu ✅');
+}
+function markWorker(name,status){
+ let day=new Date().toLocaleDateString('te-IN');
+ let ex=wAtt.findIndex(a=>a.day==day && a.name==name);
+ if(ex>=0) wAtt[ex].status=status; else wAtt.unshift({day:day,name:name,status:status});
+ localStorage.setItem('my_watt',JSON.stringify(wAtt)); renderWorkers();
+}
+function renderWorkers(){
+ let today=new Date().toLocaleDateString('te-IN');
+ document.getElementById('wStats').innerText='Workers: '+workers.length+' | Ee Roju Present: '+wAtt.filter(a=>a.day==today && a.status=='Present').length;
+ let l=document.getElementById('wList'); l.innerHTML='';
+ workers.forEach((w,wi)=>{
+  let t=wAtt.find(a=>a.day==today && a.name==w.name);
+  let presentCount=wAtt.filter(a=>a.name==w.name && a.status=='Present').length;
+  let totalAmt=presentCount * w.salary;
+  l.innerHTML+=`<div class="entry"><b>👷 ${w.name}</b> - ₹${w.salary}/Day<br><small>Total: ${presentCount} Days Present - Salary: ₹${totalAmt}</small><br><small>Ee Roju: ${t?t.status:'Inka Mark Cheyyaledhu'}</small><div style="display:flex;gap:8px;margin-top:8px"><button class="wbtn" style="background:#d4edda" onclick="markWorker('${w.name}','Present')">✅ Present</button><button class="wbtn" style="background:#f8d7da" onclick="markWorker('${w.name}','Absent')">❌ Absent</button><button class="wbtn" style="background:#eee" onclick="delWorker(${wi})">🗑️</button></div></div>`;
+ });
+ if(workers.length==0) l.innerHTML='<div style="text-align:center;padding:20px;color:#888">Inka Workers Levu - Paine Add Chey!</div>';
+ let h=document.getElementById('wHist'); h.innerHTML='';
+ if(wAtt.length==0) h.innerHTML='<p style="color:#888">Inka History Levu</p>';
+ wAtt.slice(0,20).forEach(a=>{h.innerHTML+=`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #eee"><span>${a.day} - ${a.name}</span><b>${a.status=='Present'?'✅ Present':'❌ Absent'}</b></div>`});
+}
+function delWorker(i){if(confirm('Delete Cheyala?')){workers.splice(i,1);localStorage.setItem('my_workers',JSON.stringify(workers));renderWorkers();}}
+function unlock(){if(document.getElementById('pin').value=='1234')document.getElementById('lock').style.display='none';else alert('Wrong PIN! 1234');}
+renderDiary();renderKarchu();renderAtt();renderWorkers();
+</script>
+</body>
+</html>
