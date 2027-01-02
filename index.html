@@ -3,82 +3,86 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>4 Rooms - Gift Game</title>
+<title>Real Rooms Game - 4 Rooms Gift</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:system-ui}
-body{background:#1a1a2e;color:#fff;text-align:center;padding:15px;padding-bottom:30px}
-h1{font-size:26px;margin:10px 0}
-p{color:#ccc;margin-bottom:10px}
-.card{background:#16213e;border-radius:18px;padding:16px;margin:12px 0;border:2px solid #0f3460}
-.boxes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}
-.box{background:#e94560;padding:22px 0;border-radius:14px;font-size:30px;cursor:pointer;border:none;color:#fff}
-.box:active{transform:scale(.95)}
-.btn{background:#e94560;color:#fff;border:none;padding:14px 20px;border-radius:12px;font-size:16px;width:100%;margin-top:10px}
-.btn2{background:#0f3460}
-.opt{background:#fff;color:#111;border:none;padding:13px;border-radius:12px;margin:6px 0;width:100%;font-size:15px}
+body{background:#111;color:#fff;text-align:center;padding:10px}
+.top{background:#222;padding:10px;border-radius:12px;margin-bottom:10px}
+.room{position:relative;height:480px;border-radius:18px;overflow:hidden;border:3px solid #444;background:linear-gradient(#8b5a2b,#5a3a1a)}
+.floor{position:absolute;bottom:0;left:0;right:0;height:110px;background:#6b4423}
+.door{position:absolute;right:18px;top:80px;width:95px;height:280px;background:#4a2c0a;border:4px solid #2b1a05;border-radius:12px 12px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:55px;cursor:pointer}
+.door.locked{filter:grayscale(1)}
+.door small{font-size:11px;background:#000;padding:4px 8px;border-radius:20px;margin-top:6px}
+.item{position:absolute;background:#fff2;color:#fff;border:2px solid #fff3;border-radius:12px;padding:12px;cursor:pointer;font-size:28px}
+.item small{display:block;font-size:11px;margin-top:2px}
+.player{position:absolute;bottom:110px;left:20px;font-size:55px;transition:all .6s}
+.msg{background:#000c;padding:12px;border-radius:12px;margin:10px 0;min-height:45px}
+.keys{font-size:18px}
+.btn{background:#e94560;color:#fff;border:none;padding:14px;border-radius:12px;width:100%;font-size:16px}
 .hidden{display:none}
-.gift{font-size:90px;animation:bounce 1s infinite}
-@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-15px)}}
-.timer{font-size:28px;color:#ffeb3b;font-weight:800}
+.giftBig{font-size:100px}
 </style>
 </head>
 <body>
-<h1>🔑 4 ROOMS - GIFT GAME 🎁</h1>
-<p>4 Rooms Daatu - Gift Kottu! - Okkade Aadu!</p>
+<div class="top"><h2>🔑 REAL ROOMS GAME - 4 Rooms</h2><p class="keys">Keys: <span id="keyTxt">0 / 3</span> | Room: <span id="roomTxt">1</span></p><p style="font-size:12px;color:#aaa">Item Nokku -> Key Vethuku -> Door Open Chey -> Lopala Ki Vellu!</p></div>
+<div class="msg" id="msg">🏠 Room 1 Lo Unnavu! Items Ni Nokki Key Vethuku Mama!</div>
 
-<!-- ROOM 1 -->
-<div id="room1" class="card">
-<h2>🏠 ROOM 1 - Key Vethuku!</h2>
-<p>6 Boxes Lo Okka Daanilo Key Undhi! 3 Chance Lu Unnayi!</p>
-<p>Chance: <b id="r1Chance">3</b></p>
-<div class="boxes" id="boxes1"></div>
-<p id="r1Msg"></p>
+<!-- ROOM TEMPLATE -->
+<div id="gameRoom" class="room">
+<div style="position:absolute;top:10px;left:12px;background:#000a;padding:8px 12px;border-radius:20px" id="roomName">🏠 ROOM 1 - Hall</div>
+<div id="itemsArea"></div>
+<div class="door locked" id="door" onclick="tryDoor()">🚪<small id="doorTxt">🔒 LOCKED</small></div>
+<div class="player" id="player">🧍</div>
+<div class="floor"></div>
 </div>
 
-<!-- ROOM 2 -->
-<div id="room2" class="card hidden">
-<h2>🧩 ROOM 2 - Puzzle Room</h2>
-<p>Question Ki Correct Answer Chepthe Key Vasthundhi!</p>
-<h3 style="margin:12px 0">Rajahmundry Eppati Nadi? - Godavari Ekkada Undhi?</h3>
-<p style="font-size:13px">Godavari River Ekkada Paruthundhi?</p>
-<button class="opt" onclick="checkQ('a')">A) Rajahmundry</button>
-<button class="opt" onclick="checkQ('b')">B) Hyderabad</button>
-<button class="opt" onclick="checkQ('c')">C) Delhi</button>
-<p id="r2Msg"></p>
-</div>
+<button class="btn" onclick="location.reload()" style="margin-top:10px;background:#333">🔄 Malli Modati Nunchi</button>
 
-<!-- ROOM 3 -->
-<div id="room3" class="card hidden">
-<h2>⏰ ROOM 3 - Time Room!</h2>
-<p>20 Seconds Lo Key Vethuku! Lekapothe Game Over!</p>
-<p class="timer">Time: <span id="timer">20</span></p>
-<div class="boxes" id="boxes3"></div>
-<p id="r3Msg"></p>
+<div id="giftBox" class="hidden" style="background:#16213e;padding:20px;border-radius:18px;margin-top:12px">
+<div class="giftBig">🎁</div><h2>Gift Room Ki Vachav!</h2><p id="giftTxt" style="margin:10px 0"></p>
+<button class="btn" onclick="openGift()">🎁 Gift Open Chey</button>
 </div>
-
-<!-- ROOM 4 -->
-<div id="room4" class="card hidden">
-<h2>🎁 ROOM 4 - GIFT ROOM!</h2>
-<p>Nuvvu 3 Keys Techav! Ippudu Gift Open Chey!</p>
-<div class="gift">🎁</div>
-<button class="btn" onclick="openGift()">🎁 Gift Open Chey!</button>
-<p id="giftMsg" style="font-size:18px;margin-top:10px"></p>
-<button class="btn btn2 hidden" id="againBtn" onclick="location.reload()">🔄 Malli Aadu!</button>
-</div>
-
-<div class="card"><p>Keys: <span id="keys">🔑 0 / 3</span></p><p style="font-size:12px">Room 1 ✅ -> Room 2 ✅ -> Room 3 ✅ -> Gift 🎁</p></div>
 
 <script>
-let keys=0, chance=3, r1Key=Math.floor(Math.random()*6);
-let b1=document.getElementById('boxes1');
-for(let i=0;i<6;i++){let b=document.createElement('button');b.className='box';b.innerText='📦';b.onclick=()=>{if(i==r1Key){b.innerText='🔑';document.getElementById('r1Msg').innerText='Super! Key Dorikindhi! Room 2 Open Ayindhi!';keys=1;updateKeys();setTimeout(()=>{document.getElementById('room1').classList.add('hidden');document.getElementById('room2').classList.remove('hidden')},800)}else{chance--;document.getElementById('r1Chance').innerText=chance;b.innerText='❌';b.disabled=true;if(chance==0){document.getElementById('r1Msg').innerText='Ayipoyindhi Mama! Malli Try Chey!';setTimeout(()=>location.reload(),1500)}}};b1.appendChild(b);}
-function updateKeys(){document.getElementById('keys').innerText='🔑 '+keys+' / 3';}
-function checkQ(a){if(a=='a'){document.getElementById('r2Msg').innerText='Correct Mama! Key 2 Dorikindhi!';keys=2;updateKeys();setTimeout(()=>{document.getElementById('room2').classList.add('hidden');document.getElementById('room3').classList.remove('hidden');startTimer()},800)}else{document.getElementById('r2Msg').innerText='Thappu Mama! Malli Try Chey!';}}
-let timeLeft=20, timerInt, r3Key=Math.floor(Math.random()*6);
-let b3=document.getElementById('boxes3');
-for(let i=0;i<6;i++){let b=document.createElement('button');b.className='box';b.innerText='📦';b.onclick=()=>{if(i==r3Key){clearInterval(timerInt);b.innerText='🔑';document.getElementById('r3Msg').innerText='Super Fast Mama! Last Key Kuda Dorikindhi!';keys=3;updateKeys();setTimeout(()=>{document.getElementById('room3').classList.add('hidden');document.getElementById('room4').classList.remove('hidden')},800)}else{b.innerText='❌';b.disabled=true;}};b3.appendChild(b);}
-function startTimer(){timerInt=setInterval(()=>{timeLeft--;document.getElementById('timer').innerText=timeLeft;if(timeLeft<=0){clearInterval(timerInt);alert('Time Ayipoyindhi Mama! Malli Aadu!');location.reload()}},1000);}
-function openGift(){let gifts=['🎉 Nuvvu Winner! 1000 Coins Gelichav!','🎉 Super! Nee Gift - Oka Free Tea!','🎉 Jackpot! Nuvvu - Paisa Vasool Champion!','🎉 Congrats! Nee Gift - 1 Day Free Recharge!'];let g=gifts[Math.floor(Math.random()*gifts.length)];document.getElementById('giftMsg').innerText=g;document.getElementById('againBtn').classList.remove('hidden');}
+let room=1, keys=0, hasKey=false, keyIn='';
+let rooms={
+1:{name:'🏠 ROOM 1 - Hall', items:[['🛋️ Sofa','Sofa'],['🪑 Table','Table'],['🛏️ Bed','Bed'],['🗄️ Almirah','Almirah']]},
+2:{name:'🍳 ROOM 2 - Kitchen', items:[['🍳 Stove','Stove'],['🧊 Fridge','Fridge'],['🫙 Jar','Jar'],['📦 Box','Box']]},
+3:{name:'📚 ROOM 3 - Study Room', items:[['📚 Books','Books'],['💻 Laptop','Laptop'],['🪑 Chair','Chair'],['🗄️ Cupboard','Cupboard']]},
+4:{name:'🎁 ROOM 4 - Gift Room', items:[]}
+};
+function renderRoom(){
+ document.getElementById('roomTxt').innerText=room;
+ document.getElementById('roomName').innerText=rooms[room].name;
+ document.getElementById('keyTxt').innerText=keys+' / 3';
+ hasKey=false; document.getElementById('door').classList.add('locked');
+ document.getElementById('doorTxt').innerText='🔒 LOCKED';
+ document.getElementById('player').style.left='20px';
+ let area=document.getElementById('itemsArea'); area.innerHTML='';
+ let pos=[['18px','90px'],['150px','150px'],['18px','260px'],['170px','260px']];
+ let keyIdx=Math.floor(Math.random()*rooms[room].items.length);
+ rooms[room].items.forEach((it,i)=>{
+  let d=document.createElement('div'); d.className='item'; d.style.left=pos[i][0]; d.style.top=pos[i][1];
+  d.innerHTML=it[0]+'<small>'+it[1]+'</small>';
+  d.onclick=()=>{
+   document.getElementById('player').style.left=pos[i][0];
+   if(i==keyIdx && !hasKey){d.innerHTML='🔑<small>KEY DORIKINDHI!</small>'; hasKey=true; document.getElementById('msg').innerText='🎉 Key Dorikindhi Mama! Ippudu Door Daggara Ki Velli Open Chey!'; document.getElementById('door').classList.remove('locked'); document.getElementById('doorTxt').innerText='🔓 OPEN CHEY';}
+   else if(i==keyIdx){document.getElementById('msg').innerText='Key Neeke Dorikindhi! Door Open Chey!';}
+   else{d.innerHTML='❌<small>Empty!</small>'; document.getElementById('msg').innerText=it[1]+' Lo Emi Ledhu Mama! Inkoti Chudu!';}
+  };
+  area.appendChild(d);
+ });
+ if(room==4){document.getElementById('gameRoom').style.display='none';document.getElementById('giftBox').classList.remove('hidden');}
+}
+function tryDoor(){
+ if(!hasKey){document.getElementById('msg').innerText='🚪 Door Locked Mama! Mundhu Key Vethuku!'; return;}
+ document.getElementById('player').style.left='280px';
+ document.getElementById('msg').innerText='🚪 Door Open Ayindhi! Next Room Loki Velthunnavu...';
+ keys++; document.getElementById('keyTxt').innerText=keys+' / 3';
+ setTimeout(()=>{room++; if(room==4){document.getElementById('gameRoom').style.display='none';document.getElementById('giftBox').classList.remove('hidden');document.getElementById('msg').innerText='🎁 Gift Room Ki Vachav!';}else{renderRoom();document.getElementById('msg').innerText='🏠 Room '+room+' Loki Vachav! Ikkada Kuda Key Vethuku!';}},800);
+}
+function openGift(){let g=['🎉 Jackpot! Nuvvu Paisa Vasool Champion!','🎉 Super! Free Tea Gift!','🎉 Congrats! 1000 Coins Gelichav!'];document.getElementById('giftTxt').innerText=g[Math.floor(Math.random()*g.length)];}
+renderRoom();
 </script>
 </body>
 </html>
