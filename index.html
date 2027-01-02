@@ -3,191 +3,82 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Naa Diary - Karchulu + Attendance + Workers</title>
+<title>4 Rooms - Gift Game</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:system-ui}
-body{background:#fff7f0;padding-bottom:95px}
-header{padding:18px;text-align:center;background:linear-gradient(135deg,#ff9a9e,#fad0c4);border-radius:0 0 22px 22px;color:#fff}
-header h1{font-size:24px}
-.card{margin:14px;background:#fff;border-radius:16px;padding:14px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
-textarea,input,select{width:100%;border:1px solid #eee;border-radius:12px;padding:11px;outline:none;font-size:15px;margin-bottom:10px}
-textarea{min-height:100px;resize:none}
-.moods{display:flex;gap:8px;justify-content:space-between;margin-bottom:10px}
-.moods button{border:1px solid #eee;background:#fff;font-size:22px;padding:8px;border-radius:50%;width:48px;height:48px}
-.moods button.sel{background:#ffe9e9;border-color:#ff8a8a}
-.btn{width:100%;background:#111;color:#fff;border:none;padding:13px;border-radius:12px;font-size:16px}
-.btn2{background:#fff1f1;color:#111;border:1px solid #ffd1d1;margin-top:8px}
-.entry{margin:14px;background:#fff;border-radius:16px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
-.entry img{width:100%;border-radius:12px;margin-top:8px;max-height:220px;object-fit:cover}
-.total{background:#111;color:#fff;border-radius:16px;padding:16px;margin:14px;text-align:center}
-.total h2{font-size:28px}
-.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #eee;display:flex;justify-content:space-around;padding:10px 0}
-.bottom button{border:none;background:none;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;color:#666}
-.bottom button.active{color:#111;font-weight:700}
+body{background:#1a1a2e;color:#fff;text-align:center;padding:15px;padding-bottom:30px}
+h1{font-size:26px;margin:10px 0}
+p{color:#ccc;margin-bottom:10px}
+.card{background:#16213e;border-radius:18px;padding:16px;margin:12px 0;border:2px solid #0f3460}
+.boxes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}
+.box{background:#e94560;padding:22px 0;border-radius:14px;font-size:30px;cursor:pointer;border:none;color:#fff}
+.box:active{transform:scale(.95)}
+.btn{background:#e94560;color:#fff;border:none;padding:14px 20px;border-radius:12px;font-size:16px;width:100%;margin-top:10px}
+.btn2{background:#0f3460}
+.opt{background:#fff;color:#111;border:none;padding:13px;border-radius:12px;margin:6px 0;width:100%;font-size:15px}
 .hidden{display:none}
-#lock{position:fixed;inset:0;background:#fff7f0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center}
-#lock input{font-size:22px;letter-spacing:8px;text-align:center;padding:12px;border:2px solid #111;border-radius:12px;width:160px}
-#lock button{background:#111;color:#fff;border:none;padding:12px 22px;border-radius:12px}
-.att-btn{display:flex;gap:10px}
-.att-btn button{flex:1;padding:14px;border-radius:12px;border:none;font-size:16px;font-weight:700}
-.present{background:#d4edda} .absent{background:#f8d7da}
-.wbtn{flex:1;padding:10px;border:none;border-radius:10px;font-weight:700}
+.gift{font-size:90px;animation:bounce 1s infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-15px)}}
+.timer{font-size:28px;color:#ffeb3b;font-weight:800}
 </style>
 </head>
 <body>
+<h1>🔑 4 ROOMS - GIFT GAME 🎁</h1>
+<p>4 Rooms Daatu - Gift Kottu! - Okkade Aadu!</p>
 
-<div id="lock">
-<div style="font-size:55px">📔</div><h2>Naa Diary</h2><p>Diary + Karchulu + Attendance + Workers<br><span style="font-size:12px;color:#888">PIN: 1234</span></p>
-<input id="pin" type="password" maxlength="4" placeholder="••••">
-<button onclick="unlock()">Open 🔓</button>
-</div>
-
-<header><h1 id="headTitle">📔 Naa Diary</h1><p id="today"></p></header>
-
-<!-- DIARY -->
-<div id="p-diary">
-<div class="card">
-<input id="dTitle" placeholder="Title - Eg: Best Day ❤️">
-<div class="moods" id="moods"><button onclick="setMood('😊',this)">😊</button><button onclick="setMood('😍',this)">😍</button><button onclick="setMood('🥰',this)">🥰</button><button onclick="setMood('😢',this)">😢</button><button onclick="setMood('😡',this)">😡</button></div>
-<textarea id="dText" placeholder="Ee Roju Emi Jarigindhi Mama?"></textarea>
-<input type="file" id="dPhoto" accept="image/*">
-<button class="btn" onclick="saveDiary()">💾 Diary Save Chey</button>
-</div>
-<div id="diaryList"></div>
+<!-- ROOM 1 -->
+<div id="room1" class="card">
+<h2>🏠 ROOM 1 - Key Vethuku!</h2>
+<p>6 Boxes Lo Okka Daanilo Key Undhi! 3 Chance Lu Unnayi!</p>
+<p>Chance: <b id="r1Chance">3</b></p>
+<div class="boxes" id="boxes1"></div>
+<p id="r1Msg"></p>
 </div>
 
-<!-- KARCHULU -->
-<div id="p-karchu" class="hidden">
-<div class="total"><p>Ee Nela Total Karchu</p><h2 id="totalK">₹ 0</h2><p id="todayK" style="font-size:13px;opacity:.8"></p></div>
-<div class="card">
-<input id="kAmt" type="number" placeholder="Entha Karchu? Eg: 200">
-<input id="kReason" placeholder="Daaniki? Eg: Petrol, Tiffin">
-<select id="kCat"><option>🍔 Food</option><option>⛽ Petrol</option><option>🚌 Travel</option><option>📱 Mobile</option><option>👕 Shopping</option><option>💊 Health</option><option>📌 Other</option></select>
-<button class="btn" onclick="saveKarchu()">💸 Karchu Add Chey</button>
-</div>
-<div id="kList"></div>
-</div>
-
-<!-- MY ATTENDANCE -->
-<div id="p-att" class="hidden">
-<div class="card" style="text-align:center">
-<h3>Ee Roju - <span id="attDate"></span></h3><p style="color:#888;margin:8px 0">Neevu Ee Roju Vellava?</p>
-<div class="att-btn"><button class="present" onclick="markAtt('✅ Present')">✅ Present</button><button class="absent" onclick="markAtt('❌ Absent')">❌ Absent</button></div>
-<p id="attToday" style="margin-top:10px;font-weight:700"></p>
-</div>
-<div class="card" style="text-align:center"><h3 id="attStats">Present: 0 | Absent: 0</h3></div>
-<div id="attList"></div>
+<!-- ROOM 2 -->
+<div id="room2" class="card hidden">
+<h2>🧩 ROOM 2 - Puzzle Room</h2>
+<p>Question Ki Correct Answer Chepthe Key Vasthundhi!</p>
+<h3 style="margin:12px 0">Rajahmundry Eppati Nadi? - Godavari Ekkada Undhi?</h3>
+<p style="font-size:13px">Godavari River Ekkada Paruthundhi?</p>
+<button class="opt" onclick="checkQ('a')">A) Rajahmundry</button>
+<button class="opt" onclick="checkQ('b')">B) Hyderabad</button>
+<button class="opt" onclick="checkQ('c')">C) Delhi</button>
+<p id="r2Msg"></p>
 </div>
 
-<!-- WORKERS -->
-<div id="p-workers" class="hidden">
-<div class="card">
-<h3>👷 Kottha Worker Add Chey</h3><br>
-<input id="wName" placeholder="Worker Peru - Eg: Ramesh">
-<input id="wSalary" type="number" placeholder="Roju Salary - Eg: 600">
-<button class="btn" onclick="addWorker()">+ Worker Add Chey</button>
-</div>
-<div class="card" style="text-align:center"><h3 id="wStats">Workers: 0</h3><p style="color:#888;font-size:13px">Ee Roju Evaru Vacharo Kindha Mark Chey</p></div>
-<div id="wList"></div>
-<div class="card"><h3>📋 Workers Attendance History</h3><div id="wHist"></div></div>
+<!-- ROOM 3 -->
+<div id="room3" class="card hidden">
+<h2>⏰ ROOM 3 - Time Room!</h2>
+<p>20 Seconds Lo Key Vethuku! Lekapothe Game Over!</p>
+<p class="timer">Time: <span id="timer">20</span></p>
+<div class="boxes" id="boxes3"></div>
+<p id="r3Msg"></p>
 </div>
 
-<div class="bottom">
-<button class="active" onclick="showPage('diary',this)">✍️<span>Diary</span></button>
-<button onclick="showPage('karchu',this)">💸<span>Karchulu</span></button>
-<button onclick="showPage('att',this)">✅<span>Nenu</span></button>
-<button onclick="showPage('workers',this)">👷<span>Workers</span></button>
+<!-- ROOM 4 -->
+<div id="room4" class="card hidden">
+<h2>🎁 ROOM 4 - GIFT ROOM!</h2>
+<p>Nuvvu 3 Keys Techav! Ippudu Gift Open Chey!</p>
+<div class="gift">🎁</div>
+<button class="btn" onclick="openGift()">🎁 Gift Open Chey!</button>
+<p id="giftMsg" style="font-size:18px;margin-top:10px"></p>
+<button class="btn btn2 hidden" id="againBtn" onclick="location.reload()">🔄 Malli Aadu!</button>
 </div>
+
+<div class="card"><p>Keys: <span id="keys">🔑 0 / 3</span></p><p style="font-size:12px">Room 1 ✅ -> Room 2 ✅ -> Room 3 ✅ -> Gift 🎁</p></div>
 
 <script>
-let mood='😊';
-let diary=JSON.parse(localStorage.getItem('my_diary')||'[]');
-let karchulu=JSON.parse(localStorage.getItem('my_karchu')||'[]');
-let att=JSON.parse(localStorage.getItem('my_att')||'[]');
-let workers=JSON.parse(localStorage.getItem('my_workers')||'[]');
-let wAtt=JSON.parse(localStorage.getItem('my_watt')||'[]');
-let todayStr=new Date().toLocaleDateString('te-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-document.getElementById('today').innerText=todayStr;
-document.getElementById('attDate').innerText=new Date().toLocaleDateString('te-IN');
-function setMood(m,b){mood=m;document.querySelectorAll('#moods button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');}
-function showPage(p,btn){
- document.querySelectorAll('.bottom button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');
- ['diary','karchu','att','workers'].forEach(x=>document.getElementById('p-'+x).classList.add('hidden'));
- document.getElementById('p-'+p).classList.remove('hidden');
- document.getElementById('headTitle').innerText=p=='diary'?'📔 Naa Diary':p=='karchu'?'💸 Karchulu':p=='att'?'✅ Naa Attendance':'👷 Workers Attendance';
-}
-function saveDiary(){
- let t=document.getElementById('dTitle').value||'Naa Roju'; let txt=document.getElementById('dText').value;
- if(!txt){alert('Konchem Raayi Mama!');return;}
- let f=document.getElementById('dPhoto').files[0];
- let doSave=(img)=>{diary.unshift({title:t,text:txt,mood:mood,img:img,date:new Date().toLocaleString('te-IN')});localStorage.setItem('my_diary',JSON.stringify(diary));document.getElementById('dTitle').value='';document.getElementById('dText').value='';alert('Diary Save Ayindhi ❤️');renderDiary();};
- if(f){let r=new FileReader();r.onload=e=>{let im=new Image();im.onload=()=>{let c=document.createElement('canvas');let w=im.width,h=im.height;if(w>800){h=h*800/w;w=800;}c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);doSave(c.toDataURL('image/jpeg',0.6));};im.src=e.target.result;};r.readAsDataURL(f);}else doSave('');
-}
-function renderDiary(){
- let l=document.getElementById('diaryList');l.innerHTML='';
- diary.forEach((e,i)=>{l.innerHTML+=`<div class="entry"><small>${e.date} • ${e.mood}</small><h3>${e.title}</h3><p style="white-space:pre-wrap;line-height:1.5">${e.text}</p>${e.img?`<img src="${e.img}">`:''}<br><button class="btn btn2" onclick="delDiary(${i})">🗑️ Delete</button></div>`});
- if(diary.length==0) l.innerHTML='<div style="text-align:center;padding:20px;color:#888">Inka Diary Levu</div>';
-}
-function delDiary(i){if(confirm('Delete Cheyala?')){diary.splice(i,1);localStorage.setItem('my_diary',JSON.stringify(diary));renderDiary();}}
-function saveKarchu(){
- let amt=parseFloat(document.getElementById('kAmt').value); let rsn=document.getElementById('kReason').value||document.getElementById('kCat').value;
- if(!amt){alert('Amount Petti Mama!');return;}
- karchulu.unshift({amt:amt,reason:rsn,cat:document.getElementById('kCat').value,date:new Date().toLocaleString('te-IN'),day:new Date().toLocaleDateString('te-IN')});
- localStorage.setItem('my_karchu',JSON.stringify(karchulu));document.getElementById('kAmt').value='';document.getElementById('kReason').value='';renderKarchu();alert('Karchu Add Ayindhi 💸');
-}
-function renderKarchu(){
- let total=karchulu.reduce((s,x)=>s+x.amt,0); document.getElementById('totalK').innerText='₹ '+total;
- let today=new Date().toLocaleDateString('te-IN'); let tToday=karchulu.filter(x=>x.day==today).reduce((s,x)=>s+x.amt,0);
- document.getElementById('todayK').innerText='Ee Roju: ₹ '+tToday;
- let l=document.getElementById('kList');l.innerHTML='';
- karchulu.forEach((k)=>{l.innerHTML+=`<div class="entry" style="display:flex;justify-content:space-between"><div><b>${k.cat} - ${k.reason}</b><br><small>${k.date}</small></div><b style="color:#e11">- ₹${k.amt}</b></div>`});
- if(karchulu.length==0) l.innerHTML='<div style="text-align:center;padding:20px;color:#888">Inka Karchulu Levu</div>';
-}
-function markAtt(status){
- let day=new Date().toLocaleDateString('te-IN');
- let ex=att.findIndex(a=>a.day==day);
- if(ex>=0) att[ex].status=status; else att.unshift({day:day,status:status,date:new Date().toLocaleString('te-IN')});
- localStorage.setItem('my_att',JSON.stringify(att));renderAtt();alert('Attendance Mark Ayindhi '+status);
-}
-function renderAtt(){
- let p=att.filter(a=>a.status.includes('Present')).length; let ab=att.filter(a=>a.status.includes('Absent')).length;
- document.getElementById('attStats').innerText=`Present: ${p} | Absent: ${ab} | Total: ${att.length}`;
- let today=new Date().toLocaleDateString('te-IN'); let t=att.find(a=>a.day==today);
- document.getElementById('attToday').innerText=t?'Ee Roju: '+t.status:'Ee Roju Inka Mark Cheyyaledhu';
- let l=document.getElementById('attList');l.innerHTML='';
- att.forEach(a=>{l.innerHTML+=`<div class="entry" style="display:flex;justify-content:space-between"><b>${a.day}</b><b>${a.status}</b></div>`});
-}
-function addWorker(){
- let n=document.getElementById('wName').value; let s=parseFloat(document.getElementById('wSalary').value||0);
- if(!n){alert('Worker Peru Petti Mama!');return;}
- workers.push({name:n,salary:s}); localStorage.setItem('my_workers',JSON.stringify(workers));
- document.getElementById('wName').value=''; document.getElementById('wSalary').value='';
- renderWorkers(); alert(n+' Add Ayadu ✅');
-}
-function markWorker(name,status){
- let day=new Date().toLocaleDateString('te-IN');
- let ex=wAtt.findIndex(a=>a.day==day && a.name==name);
- if(ex>=0) wAtt[ex].status=status; else wAtt.unshift({day:day,name:name,status:status});
- localStorage.setItem('my_watt',JSON.stringify(wAtt)); renderWorkers();
-}
-function renderWorkers(){
- let today=new Date().toLocaleDateString('te-IN');
- document.getElementById('wStats').innerText='Workers: '+workers.length+' | Ee Roju Present: '+wAtt.filter(a=>a.day==today && a.status=='Present').length;
- let l=document.getElementById('wList'); l.innerHTML='';
- workers.forEach((w,wi)=>{
-  let t=wAtt.find(a=>a.day==today && a.name==w.name);
-  let presentCount=wAtt.filter(a=>a.name==w.name && a.status=='Present').length;
-  let totalAmt=presentCount * w.salary;
-  l.innerHTML+=`<div class="entry"><b>👷 ${w.name}</b> - ₹${w.salary}/Day<br><small>Total: ${presentCount} Days Present - Salary: ₹${totalAmt}</small><br><small>Ee Roju: ${t?t.status:'Inka Mark Cheyyaledhu'}</small><div style="display:flex;gap:8px;margin-top:8px"><button class="wbtn" style="background:#d4edda" onclick="markWorker('${w.name}','Present')">✅ Present</button><button class="wbtn" style="background:#f8d7da" onclick="markWorker('${w.name}','Absent')">❌ Absent</button><button class="wbtn" style="background:#eee" onclick="delWorker(${wi})">🗑️</button></div></div>`;
- });
- if(workers.length==0) l.innerHTML='<div style="text-align:center;padding:20px;color:#888">Inka Workers Levu - Paine Add Chey!</div>';
- let h=document.getElementById('wHist'); h.innerHTML='';
- if(wAtt.length==0) h.innerHTML='<p style="color:#888">Inka History Levu</p>';
- wAtt.slice(0,20).forEach(a=>{h.innerHTML+=`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #eee"><span>${a.day} - ${a.name}</span><b>${a.status=='Present'?'✅ Present':'❌ Absent'}</b></div>`});
-}
-function delWorker(i){if(confirm('Delete Cheyala?')){workers.splice(i,1);localStorage.setItem('my_workers',JSON.stringify(workers));renderWorkers();}}
-function unlock(){if(document.getElementById('pin').value=='1234')document.getElementById('lock').style.display='none';else alert('Wrong PIN! 1234');}
-renderDiary();renderKarchu();renderAtt();renderWorkers();
+let keys=0, chance=3, r1Key=Math.floor(Math.random()*6);
+let b1=document.getElementById('boxes1');
+for(let i=0;i<6;i++){let b=document.createElement('button');b.className='box';b.innerText='📦';b.onclick=()=>{if(i==r1Key){b.innerText='🔑';document.getElementById('r1Msg').innerText='Super! Key Dorikindhi! Room 2 Open Ayindhi!';keys=1;updateKeys();setTimeout(()=>{document.getElementById('room1').classList.add('hidden');document.getElementById('room2').classList.remove('hidden')},800)}else{chance--;document.getElementById('r1Chance').innerText=chance;b.innerText='❌';b.disabled=true;if(chance==0){document.getElementById('r1Msg').innerText='Ayipoyindhi Mama! Malli Try Chey!';setTimeout(()=>location.reload(),1500)}}};b1.appendChild(b);}
+function updateKeys(){document.getElementById('keys').innerText='🔑 '+keys+' / 3';}
+function checkQ(a){if(a=='a'){document.getElementById('r2Msg').innerText='Correct Mama! Key 2 Dorikindhi!';keys=2;updateKeys();setTimeout(()=>{document.getElementById('room2').classList.add('hidden');document.getElementById('room3').classList.remove('hidden');startTimer()},800)}else{document.getElementById('r2Msg').innerText='Thappu Mama! Malli Try Chey!';}}
+let timeLeft=20, timerInt, r3Key=Math.floor(Math.random()*6);
+let b3=document.getElementById('boxes3');
+for(let i=0;i<6;i++){let b=document.createElement('button');b.className='box';b.innerText='📦';b.onclick=()=>{if(i==r3Key){clearInterval(timerInt);b.innerText='🔑';document.getElementById('r3Msg').innerText='Super Fast Mama! Last Key Kuda Dorikindhi!';keys=3;updateKeys();setTimeout(()=>{document.getElementById('room3').classList.add('hidden');document.getElementById('room4').classList.remove('hidden')},800)}else{b.innerText='❌';b.disabled=true;}};b3.appendChild(b);}
+function startTimer(){timerInt=setInterval(()=>{timeLeft--;document.getElementById('timer').innerText=timeLeft;if(timeLeft<=0){clearInterval(timerInt);alert('Time Ayipoyindhi Mama! Malli Aadu!');location.reload()}},1000);}
+function openGift(){let gifts=['🎉 Nuvvu Winner! 1000 Coins Gelichav!','🎉 Super! Nee Gift - Oka Free Tea!','🎉 Jackpot! Nuvvu - Paisa Vasool Champion!','🎉 Congrats! Nee Gift - 1 Day Free Recharge!'];let g=gifts[Math.floor(Math.random()*gifts.length)];document.getElementById('giftMsg').innerText=g;document.getElementById('againBtn').classList.remove('hidden');}
 </script>
 </body>
 </html>
