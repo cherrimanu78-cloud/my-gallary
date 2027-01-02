@@ -2,95 +2,62 @@
 <html lang="te">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>3D Rooms Game - Gift</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>101 Rooms Escape - Mana Game</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:system-ui}
-body{overflow:hidden;background:#000;color:#fff}
-#ui{position:fixed;top:0;left:0;right:0;padding:10px;background:linear-gradient(#000c,transparent);z-index:10;text-align:center}
-#msg{position:fixed;bottom:110px;left:10px;right:10px;background:#000c;padding:12px;border-radius:12px;text-align:center;z-index:10;font-size:15px}
-#joy{position:fixed;bottom:20px;left:20px;width:110px;height:110px;background:#fff2;border:2px solid #fff5;border-radius:50%;z-index:10}
-#knob{position:absolute;left:35px;top:35px;width:40px;height:40px;background:#fff;border-radius:50%}
-#act{position:fixed;bottom:35px;right:20px;width:80px;height:80px;background:#e94560;border:none;border-radius:50%;color:#fff;font-size:30px;z-index:10}
-#gift{position:fixed;inset:0;background:#111e;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:20;text-align:center;padding:20px}
-.btn{background:#e94560;color:#fff;border:none;padding:14px 22px;border-radius:12px;font-size:16px}
+body{background:#000;color:#fff}
+.top{display:flex;justify-content:space-between;padding:10px;background:#111}
+.top button{background:#e94560;color:#fff;border:none;padding:8px 12px;border-radius:8px}
+.game{display:flex;height:calc(100vh - 110px)}
+.inv{width:75px;background:#2b1a05;padding:8px;display:flex;flex-direction:column;gap:8px}
+.slot{width:58px;height:58px;background:#fff2;border:2px solid #ffcc00;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:28px}
+.slot.sel{border-color:#00ff00;background:#004400}
+.room{flex:1;position:relative;background:linear-gradient(#ffe8b3,#ffcc7a);overflow:hidden}
+.room h3{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#000a;padding:6px 14px;border-radius:20px}
+.obj{position:absolute;cursor:pointer;border:3px solid #fff;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;color:#111;box-shadow:0 4px 10px #0003}
+.obj small{font-size:11px;font-weight:700}
+.door{position:absolute;right:10px;top:60px;width:110px;height:300px;background:#6b3a00;border:5px solid #3a1e00;border-radius:12px 12px 0 0;color:#fff;font-size:50px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.zoom{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:20;flex-direction:column;gap:12px;padding:20px;text-align:center}
+.zoomBox{background:#fff;color:#111;padding:25px;border-radius:18px;width:90%;max-width:380px}
+.msg{padding:10px;text-align:center;background:#111;min-height:40px}
+.btn{background:#e94560;color:#fff;border:none;padding:12px;border-radius:10px;width:100%}
 </style>
 </head>
 <body>
-<div id="ui"><h2>🔑 3D ROOMS - GIFT GAME 🎁</h2><p id="status">Room 1 / 4 | Keys: 0 / 3 | Door: 🔒 Locked</p><p style="font-size:12px;color:#ccc">Joystick Tho Naduvu - Item Daggara Ki Velli 🔍 Nokku</p></div>
-<div id="msg">🏠 Room 1 Lo Unnavu! Items Daggara Ki Velli Key Vethuku Mama!</div>
-<div id="joy"><div id="knob"></div></div>
-<button id="act" onclick="interact()">🔍</button>
-<div id="gift"><div style="font-size:100px">🎁</div><h2 id="giftTxt">Winner Mama!</h2><button class="btn" onclick="location.reload()">🔄 Malli Aadu</button></div>
+<div class="top"><b>🔑 101 ROOMS - MANA GAME</b><span id="roomLbl">Room 1/4</span><button onclick="hint()">💡 Hint</button></div>
+<div class="game">
+<div class="inv"><div class="slot" id="s1">-</div><div class="slot" id="s2">-</div><div class="slot" id="s3">-</div><div class="slot" id="s4">🎁</div><div style="font-size:10px;text-align:center;color:#ffcc00">INVENTORY</div></div>
+<div class="room" id="roomArea"></div>
+</div>
+<div class="msg" id="msg">🏠 Room 1 Lo Unnavu! Items Ni Nokki Key Vethuku!</div>
+
+<div class="zoom" id="zoom"><div class="zoomBox"><div id="zoomEmoji" style="font-size:80px">🛋️</div><h2 id="zoomTitle">Sofa</h2><p id="zoomText"></p><button class="btn" id="zoomBtn" onclick="takeItem()">Take Key 🔑</button><button class="btn" style="background:#333;margin-top:8px" onclick="closeZoom()">❌ Close</button></div></div>
 
 <script>
-let scene=new THREE.Scene(); scene.background=new THREE.Color(0x87ceeb);
-let cam=new THREE.PerspectiveCamera(75, innerWidth/innerHeight, 0.1, 100);
-let ren=new THREE.WebGLRenderer({antialias:true}); ren.setSize(innerWidth, innerHeight); document.body.appendChild(ren.domElement);
-scene.add(new THREE.AmbientLight(0xffffff,0.9));
-let sun=new THREE.DirectionalLight(0xffffff,0.8); sun.position.set(5,10,5); scene.add(sun);
-let player={x:0,z:8,room:1,keys:0,hasKey:false};
-let items=[], doorMesh, keyMesh, giftMesh;
-
-// Room Builder
-function buildRoom(num){
- scene.children.filter(o=>o.userData.isItem||o.userData.isDoor||o.userData.isKey).forEach(o=>scene.remove(o)); items=[];
- let colors=[0xffd6a5,0xb5e48c,0xa2d2ff,0xffc8dd]; let col=colors[num-1]||0xffffff;
- let floor=new THREE.Mesh(new THREE.BoxGeometry(16,0.2,16), new THREE.MeshStandardMaterial({color:col})); floor.position.set(0,-0.1,0); scene.add(floor);
- let wallMat=new THREE.MeshStandardMaterial({color:0x8b5a2b});
- // Walls
- [[0,-8,16,0.5],[0,8,16,0.5],[-8,0,0.5,16],[8,0,0.5,16]].forEach(w=>{
-   let m=new THREE.Mesh(new THREE.BoxGeometry(w[2],4,w[3]), wallMat); m.position.set(w[0],2,w[1]); scene.add(m);
- });
- // Items - 4 Boxes as Furniture
- let itemNames=['Sofa','Table','Bed','Almirah'];
- let positions=[[-4,-4],[4,-4],[-4,4],[4,2]];
- let keyIdx=Math.floor(Math.random()*4);
- positions.forEach((p,i)=>{
-   let color=i==keyIdx?0xffd700:0xe94560;
-   let box=new THREE.Mesh(new THREE.BoxGeometry(2,1.5,2), new THREE.MeshStandardMaterial({color:color}));
-   box.position.set(p[0],0.75,p[1]); box.userData={isItem:true,name:itemNames[i],hasKey:i==keyIdx}; scene.add(box); items.push(box);
-   // Label
- });
- // Door
- doorMesh=new THREE.Mesh(new THREE.BoxGeometry(2.5,4,0.3), new THREE.MeshStandardMaterial({color:0x4a2c0a}));
- doorMesh.position.set(0,2,-7.8); doorMesh.userData={isDoor:true}; scene.add(doorMesh);
- player.x=0; player.z=8; player.hasKey=false; player.room=num;
- document.getElementById('status').innerText=`Room ${num} / 4 | Keys: ${player.keys} / 3 | Door: 🔒 Locked`;
- document.getElementById('msg').innerText=num==4?'🎁 Gift Room! Gift Daggara Ki Velli Nokku!':`🏠 Room ${num} Lo Unnavu! Golden Box Lo Key Untundhi Emo Chudu!`;
- if(num==4){
-   giftMesh=new THREE.Mesh(new THREE.BoxGeometry(2,2,2), new THREE.MeshStandardMaterial({color:0xffd700}));
-   giftMesh.position.set(0,1,0); giftMesh.userData={isItem:true,name:'GIFT',isGift:true}; scene.add(giftMesh); items.push(giftMesh);
- }
+let room=1, inv=[], curObj=null;
+let data={
+1:{name:'🏠 ROOM 1 - Hall', bg:'linear-gradient(#ffe8b3,#ffcc7a)', objs:[{e:'🛋️',n:'Sofa',x:'20px',y:'180px',w:'130px',h:'110px',key:false},{e:'🖼️',n:'Photo Frame',x:'150px',y:'80px',w:'90px',h:'90px',key:true},{e:'🪴',n:'Plant',x:'20px',y:'320px',w:'90px',h:'100px',key:false},{e:'📺',n:'TV',x:'280px',y:'120px',w:'110px',h:'90px',key:false}]},
+2:{name:'🍳 ROOM 2 - Kitchen', bg:'linear-gradient(#c8f0ff,#8ad6ff)', objs:[{e:'🧊',n:'Fridge',x:'20px',y:'150px',w:'110px',h:'140px',key:false},{e:'🍳',n:'Stove',x:'150px',y:'200px',w:'110px',h:'110px',key:true},{e:'🫙',n:'Jar',x:'280px',y:'90px',w:'80px',h:'80px',key:false},{e:'🧺',n:'Basket',x:'20px',y:'320px',w:'100px',h:'90px',key:false}]},
+3:{name:'📚 ROOM 3 - Bedroom', bg:'linear-gradient(#ffc8dd,#ffafcc)', objs:[{e:'🛏️',n:'Bed',x:'20px',y:'180px',w:'140px',h:'110px',key:false},{e:'🗄️',n:'Cupboard',x:'180px',y:'120px',w:'110px',h:'160px',key:true},{e:'🪞',n:'Mirror',x:'310px',y:'80px',w:'80px',h:'90px',key:false},{e:'📚',n:'Books',x:'20px',y:'320px',w:'100px',h:'90px',key:false}]},
+4:{name:'🎁 ROOM 4 - Gift Room', bg:'linear-gradient(#d0ffcc,#90ff90)', objs:[]}
+};
+function render(){
+ document.getElementById('roomLbl').innerText='Room '+room+'/4';
+ let r=data[room]; let area=document.getElementById('roomArea'); area.style.background=r.bg;
+ area.innerHTML=`<h3>${r.name}</h3><div class="door" onclick="openDoor()">🚪<span style="font-size:12px">${inv.includes('key'+room)?'🔓 OPEN':'🔒 LOCKED'}</span></div>`;
+ r.objs.forEach(o=>{let d=document.createElement('div');d.className='obj';d.style.left=o.x;d.style.top=o.y;d.style.width=o.w;d.style.height=o.h;d.innerHTML=o.e+'<small>'+o.n+'</small>';d.onclick=()=>openObj(o);area.appendChild(d);});
+ if(room==4){area.innerHTML=`<h3>🎁 GIFT ROOM</h3><div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center"><div style="font-size:110px">🎁</div><button class="btn" style="width:200px" onclick="openGift()">Gift Open Chey</button></div>`;}
+ updateInv();
 }
-buildRoom(1);
-
-let joyX=0, joyY=0, dragging=false;
-let joy=document.getElementById('joy'), knob=document.getElementById('knob');
-joy.addEventListener('touchstart',e=>dragging=true); joy.addEventListener('touchend',()=>{dragging=false;joyX=0;joyY=0;knob.style.left='35px';knob.style.top='35px';});
-joy.addEventListener('touchmove',e=>{let t=e.touches[0]; let r=joy.getBoundingClientRect(); joyX=(t.clientX-(r.left+55))/35; joyY=(t.clientY-(r.top+55))/35; joyX=Math.max(-1,Math.min(1,joyX)); joyY=Math.max(-1,Math.min(1,joyY)); knob.style.left=(35+joyX*25)+'px'; knob.style.top=(35+joyY*25)+'px';});
-
-function interact(){
- let near=null, dist=99;
- items.forEach(it=>{let d=Math.hypot(it.position.x-player.x, it.position.z-player.z); if(d<dist){dist=d;near=it;}});
- let doorD=Math.hypot(doorMesh.position.x-player.x, doorMesh.position.z-player.z);
- if(near && near.userData.isGift && dist<3){document.getElementById('gift').style.display='flex';document.getElementById('giftTxt').innerText='🎉 Jackpot Mama! Nuvvu 3D Game Gelichav! Nuvvu Paisa Vasool Champion!'; return;}
- if(dist<3 && near){ if(near.userData.hasKey && !player.hasKey){player.hasKey=true; document.getElementById('msg').innerText='🎉 Key Dorikindhi! Ippudu Door Daggara Ki Velli 🔍 Nokku!'; document.getElementById('status').innerText=`Room ${player.room} / 4 | Keys: ${player.keys} / 3 | Door: 🔓 Unlock Ayindhi!`; near.material.color.set(0x00ff00);} else if(near.userData.hasKey){document.getElementById('msg').innerText='Key Neeke Dorikindhi! Door Ki Vellu!';} else {document.getElementById('msg').innerText=near.userData.name+' Lo Emi Ledhu! Inkoti Chudu!';} return;}
- if(doorD<3.5){ if(!player.hasKey){document.getElementById('msg').innerText='🚪 Door Locked! Mundhu Key Vethuku!';} else {player.keys++; if(player.room>=4){document.getElementById('gift').style.display='flex';} else {buildRoom(player.room+1);} } return;}
- document.getElementById('msg').innerText='Item / Door Daggara Ki Vellu Mama! Joystick Tho Naduvu!';
-}
-
-function animate(){
- requestAnimationFrame(animate);
- player.x+=joyX*0.08; player.z+=joyY*0.08;
- player.x=Math.max(-6.5,Math.min(6.5,player.x)); player.z=Math.max(-6.5,Math.min(6.5,player.z));
- cam.position.set(player.x,5,player.z+6); cam.lookAt(player.x,1,player.z-2);
- // Player marker - small sphere
- ren.render(scene,cam);
-}
-animate();
-window.addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight);});
+function updateInv(){for(let i=1;i<=3;i++){document.getElementById('s'+i).innerText=inv.includes('key'+i)?'🔑':'-';}}
+function openObj(o){curObj=o;document.getElementById('zoom').style.display='flex';document.getElementById('zoomEmoji').innerText=o.e;document.getElementById('zoomTitle').innerText=o.n;document.getElementById('zoomText').innerText=o.key?'🎉 Arere! Ikkada Key Undhi Mama! Take Chey!':'Ikkada Emi Ledhu Mama! Inkoti Chudu!';document.getElementById('zoomBtn').style.display=o.key?'block':'none';}
+function closeZoom(){document.getElementById('zoom').style.display='none';}
+function takeItem(){if(curObj && curObj.key){inv.push('key'+room);document.getElementById('msg').innerText='🔑 Key Dorikindhi! Ippudu Door Open Chey!';updateInv();closeZoom();}}
+function openDoor(){if(room==4)return; if(!inv.includes('key'+room)){document.getElementById('msg').innerText='🚪 Door Locked! Mundhu Key Vethuku Mama!';return;} room++; document.getElementById('msg').innerText='🚪 Door Open Ayindhi! Room '+room+' Loki Vachav!'; render();}
+function hint(){let k=data[room].objs.find(o=>o.key); if(k) document.getElementById('msg').innerText='💡 Hint: '+k.n+' Lo Chudu Mama!'; else document.getElementById('msg').innerText='💡 Hint: Gift Open Chey!';}
+function openGift(){let g=['🎉 Jackpot! Nuvvu 101 Rooms Champion!','🎉 Super! Free Recharge Gift!','🎉 Congrats! 1000 Coins!'];document.getElementById('msg').innerText=g[Math.floor(Math.random()*g.length)];}
+render();
 </script>
 </body>
 </html>
